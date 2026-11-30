@@ -5,6 +5,15 @@ Each heading is a version as `gradle.properties` writes it.
 
 ## [Unreleased]
 
+## [0.5.1]
+
+### Changed
+
+- The Workflow Wizard's exclude lists and file preview have updated patterns
+  and file types. `firebase.json` is not among the excluded files,
+  `_CPack_Packages` folders and SQLite `-wal` and `-shm` files are, and the
+  preview recognizes more languages.
+
 ## [0.5.0]
 
 ### Changed

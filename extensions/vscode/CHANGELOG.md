@@ -2,6 +2,10 @@
 
 What changed in each version of GrillMyCode Companion. A version marked pre-release is installed only if you ask VS Code for pre-release versions.
 
+## 0.10.1, 2026-11-30
+
+- The Workflow Wizard's exclude lists and file preview have updated patterns and file types. `firebase.json` is not among the excluded files, `_CPack_Packages` folders and SQLite `-wal` and `-shm` files are, and the preview recognizes more languages.
+
 ## 0.10.0, 2026-11-20
 
 - A tag range may leave out its first tag, as in `..phase2`, to assess all the work up to that tag. The Workflow Wizard's **From tag** is optional, and the workflow checks accept the range.
