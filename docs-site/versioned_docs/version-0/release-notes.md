@@ -5,6 +5,14 @@ toc_max_heading_level: 2
 ---
 
 # Release Notes
+## v0.34.1 — 2026-11-30
+
+### What's Changed
+
+### Chores & Maintenance
+
+- refresh gitignore templates
+
 ## v0.34.0 — 2026-11-20
 
 ### What's Changed
