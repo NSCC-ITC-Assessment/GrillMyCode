@@ -458,8 +458,6 @@
   "DM": ["**/*.dmb", "**/*.rsc", "**/*.int", "**/*.lk", "**/*.zip"],
   "Dart": [
     "**/.dart_tool/**",
-    "**/.packages",
-    "**/.packages/**",
     "**/build/**",
     "**/pubspec.lock",
     "**/pubspec.lock/**",
@@ -1312,7 +1310,12 @@
     ".idea/kubernetes/configs/kubeconfig_*"
   ],
   "Global/KDevelop4": ["**/*.kdev4", "**/.kdev4/**"],
-  "Global/Kate": ["**/.*.kate-swp", "**/.swp.*"],
+  "Global/Kate": [
+    "**/.*.kate-swp",
+    "**/.swp.*",
+    "**/.kateproject.local",
+    "**/.kateproject.local/**"
+  ],
   "Global/Lazarus": [
     "**/*.exe",
     "**/*.dll",
@@ -1368,6 +1371,7 @@
     "**/.fuse_hidden*",
     "**/.directory",
     "**/.directory/**",
+    "**/.Trash/**",
     "**/.Trash-*",
     "**/.nfs*",
     "**/nohup.out",
@@ -1567,6 +1571,7 @@
   "Global/Syncthing": [
     "**/.stversions",
     "**/.stversions/**",
+    "**/.stfolder/**",
     "**/.syncthing.*.tmp",
     "**/~syncthing~*.tmp"
   ],
@@ -4046,7 +4051,7 @@
     ".htaccess",
     ".htaccess/**",
     "**/*.log",
-    "cache/*",
+    "cache/**",
     "download/*",
     "img/*",
     "upload/*",
