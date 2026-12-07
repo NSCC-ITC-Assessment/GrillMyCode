@@ -2,6 +2,11 @@
 
 What changed in each version of GrillMyCode Companion. A version marked pre-release is installed only if you ask VS Code for pre-release versions.
 
+## 0.10.2, 2026-12-07
+
+- The Workflow Wizard's exclude lists and file preview have updated patterns and file types. `.Trash` folders are among the excluded files, Dart's `.packages` is not, and the preview recognizes more languages.
+- The Workflow Wizard uses minimatch 11.0.10, which fixes a security issue, to match file patterns.
+
 ## 0.10.1, 2026-11-30
 
 - The Workflow Wizard's exclude lists and file preview have updated patterns and file types. `firebase.json` is not among the excluded files, `_CPack_Packages` folders and SQLite `-wal` and `-shm` files are, and the preview recognizes more languages.

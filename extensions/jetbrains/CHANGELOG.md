@@ -5,6 +5,16 @@ Each heading is a version as `gradle.properties` writes it.
 
 ## [Unreleased]
 
+## [0.5.2]
+
+### Changed
+
+- The Workflow Wizard's exclude lists and file preview have updated patterns
+  and file types. `.Trash` folders are among the excluded files, Dart's
+  `.packages` is not, and the preview recognizes more languages.
+- The Workflow Wizard uses minimatch 11.0.10, which fixes a security issue, to
+  match file patterns.
+
 ## [0.5.1]
 
 ### Changed
