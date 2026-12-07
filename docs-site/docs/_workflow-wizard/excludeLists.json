@@ -1664,8 +1664,6 @@
     ],
     "Dart": [
       "**/.dart_tool/**",
-      "**/.packages",
-      "**/.packages/**",
       "**/build/**",
       "**/pubspec.lock",
       "**/pubspec.lock/**",
@@ -2090,6 +2088,7 @@
       "**/.fuse_hidden*",
       "**/.directory",
       "**/.directory/**",
+      "**/.Trash/**",
       "**/.Trash-*",
       "**/.nfs*",
       "**/nohup.out",

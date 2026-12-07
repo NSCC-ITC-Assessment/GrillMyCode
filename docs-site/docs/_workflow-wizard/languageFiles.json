@@ -75,7 +75,10 @@
     ".ash": "KoLmafia ASH",
     ".ashx": "ASP.NET",
     ".asl": "ASL",
-    ".asm": "Assembly",
+    ".asm": [
+      "Assembly",
+      "HLASM"
+    ],
     ".asmx": "ASP.NET",
     ".asp": "Classic ASP",
     ".aspx": "ASP.NET",
@@ -217,6 +220,7 @@
     ".cljs.hl": "Clojure",
     ".cljscm": "Clojure",
     ".cljx": "Clojure",
+    ".clle": "CLLE",
     ".clp": "CLIPS",
     ".cls": [
       "Apex",
@@ -297,6 +301,7 @@
     ".djs": "Dogescript",
     ".dlm": "IDL",
     ".dm": "DM",
+    ".dml": "Device Modeling Language",
     ".do": "Stata",
     ".dockerfile": "Dockerfile",
     ".doh": "Stata",
@@ -698,6 +703,10 @@
       "LiveScript",
       "LoomScript"
     ],
+    ".lsf": [
+      "Lumerical Script",
+      "lsFusion"
+    ],
     ".lsl": "LSL",
     ".lslp": "LSL",
     ".lsp": [
@@ -730,6 +739,7 @@
     ".mako": "Mako",
     ".man": "Roff",
     ".mao": "Mako",
+    ".maple": "Maple",
     ".marko": "Marko",
     ".mask": "Mask",
     ".mata": "Stata",
@@ -759,6 +769,7 @@
     ".metta": "MeTTa",
     ".mf": "METAFONT",
     ".mg": "Modula-3",
+    ".mill": "Scala",
     ".minid": "MiniD",
     ".mint": "Mint",
     ".mirah": "Mirah",
@@ -791,6 +802,7 @@
       "Modula-2",
       "NMODL"
     ],
+    ".module.bazel": "Starlark",
     ".mojo": "Mojo",
     ".monkey": "Monkey",
     ".monkey2": "Monkey",
@@ -798,7 +810,10 @@
     ".moon": "MoonScript",
     ".move": "Move",
     ".mp": "MetaPost",
-    ".mpl": "JetBrains MPS",
+    ".mpl": [
+      "JetBrains MPS",
+      "Maple"
+    ],
     ".mps": [
       "JetBrains MPS",
       "Mathematical Programming System"
@@ -946,6 +961,7 @@
     ".pike": "Pike",
     ".pir": "Parrot",
     ".pkb": "PLSQL",
+    ".pkg": "DataFlex",
     ".pkl": [
       "Pkl"
     ],
@@ -955,8 +971,10 @@
       "Prolog",
       "Raku"
     ],
+    ".pl1": "PL/I",
     ".pl6": "Raku",
     ".plb": "PLSQL",
+    ".pli": "PL/I",
     ".plot": "Gnuplot",
     ".pls": "PLSQL",
     ".plsql": "PLSQL",
@@ -1153,6 +1171,10 @@
     ],
     ".sj": "Objective-J",
     ".sjs": "JavaScript",
+    ".sk": [
+      "Skip",
+      "Skript"
+    ],
     ".sl": "Slash",
     ".slang": "Slang",
     ".sld": "Scheme",
@@ -1191,7 +1213,7 @@
     ],
     ".sru": "PowerBuilder",
     ".srw": "PowerBuilder",
-    ".ss": "Scheme",
+    ".ss": "Silverstripe Templates",
     ".ssjs": "JavaScript",
     ".sss": "SugarSS",
     ".st": [
@@ -1309,6 +1331,7 @@
     ".veo": "Verilog",
     ".verse": "Verse",
     ".vert": "GLSL",
+    ".veryl": "Veryl",
     ".vh": "SystemVerilog",
     ".vhd": "VHDL",
     ".vhdl": "VHDL",
@@ -1318,7 +1341,11 @@
     ".vhs": "VHDL",
     ".vht": "VHDL",
     ".vhw": "VHDL",
-    ".vim": "Vim script",
+    ".vim": [
+      "Vim script",
+      "Vim9 Script"
+    ],
+    ".vim9": "Vim9 Script",
     ".vimrc": "Vim script",
     ".vmb": "Vim script",
     ".volt": "Volt",
@@ -1345,7 +1372,9 @@
     ".wl": "Wolfram Language",
     ".wlk": "Wollok",
     ".wls": "Wolfram Language",
-    ".wlt": "Wolfram Language",
+    ".wlt": [
+      "Wolfram Language"
+    ],
     ".wlua": "Lua",
     ".workflow": [
       "HCL"
@@ -1584,6 +1613,7 @@
     "nim.cfg": "Nim",
     "nvimrc": "Vim script",
     "owh": "Tcl",
+    "pkg.generated.mbti": "MoonBit",
     "profile": "Shell",
     "rebar.config": "Erlang",
     "rebar.config.lock": "Erlang",
