@@ -5,6 +5,17 @@ toc_max_heading_level: 2
 ---
 
 # Release Notes
+## v0.34.2 — 2026-12-07
+
+### What's Changed
+
+### Chores & Maintenance
+
+- **deps:** update dependency minimatch to v11.0.10 [security]
+- **deps:** match the minimatch range in the docs site and VS Code extension
+- refresh gitignore templates
+- **deps:** update deps
+
 ## v0.34.1 — 2026-11-30
 
 ### What's Changed
