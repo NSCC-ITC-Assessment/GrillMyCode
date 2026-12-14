@@ -11,6 +11,16 @@ const vscode = require('vscode');
 
 const WORKFLOW_FILE = ['.github', 'workflows', 'grill-my-code.yml'];
 
+/** Waits until `check` returns something truthy, and returns it. */
+async function untilFound(check, what) {
+  for (let i = 0; i < 250; i++) {
+    const value = await check();
+    if (value) return value;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  throw new Error(`timed out waiting for ${what}`);
+}
+
 describe('GrillMyCode Workflow Wizard', () => {
   let wizard;
   let folder;
@@ -33,6 +43,11 @@ describe('GrillMyCode Workflow Wizard', () => {
     ({ workflowWizard: wizard } = await extension.activate());
     [folder] = vscode.workspace.workspaceFolders;
     workflowUri = vscode.Uri.joinPath(folder.uri, ...WORKFLOW_FILE);
+    // Git finds the repository a moment after the window opens, and slower on
+    // some machines. Until it has, the folder reads as being in no repository
+    // and the tests that expect one fail at random.
+    const git = vscode.extensions.getExtension('vscode.git').exports.getAPI(1);
+    await untilFound(() => git.getRepository(folder.uri), 'Git to find the repository');
   });
 
   describe('the tab', () => {
