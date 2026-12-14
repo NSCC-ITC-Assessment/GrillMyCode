@@ -1527,8 +1527,6 @@
       "**/Module.symvers/**",
       "**/Mkfile.old",
       "**/Mkfile.old/**",
-      "**/dkms.conf",
-      "**/dkms.conf/**",
       "**/*.dwo"
     ],
     "C++": [
@@ -2237,6 +2235,10 @@
       "**/*.chs.h",
       "**/*.dyn_o",
       "**/*.dyn_hi",
+      "**/*.p_o",
+      "**/*.p_hi",
+      "**/*.p_dyn_o",
+      "**/*.p_dyn_hi",
       "**/.hpc",
       "**/.hpc/**",
       "**/.hsenv",
@@ -2709,6 +2711,7 @@
       "**/*.cmxa",
       "**/*.cmt",
       "**/*.cmti",
+      "**/*.conflicts",
       "**/_build/**",
       "**/*.byte",
       "**/*.native",
@@ -3048,8 +3051,8 @@
     "Rails": [
       "**/*.rbc",
       "**/capybara-*.html",
-      "**/.rspec",
-      "**/.rspec/**",
+      "**/.rspec-local",
+      "**/.rspec-local/**",
       "db/*.sqlite3",
       "db/*.sqlite3-journal",
       "db/*.sqlite3-[0-9]*",
