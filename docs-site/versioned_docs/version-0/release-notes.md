@@ -5,6 +5,26 @@ toc_max_heading_level: 2
 ---
 
 # Release Notes
+## v0.35.0 — 2026-12-17
+
+### What's Changed
+
+### Features
+
+- assess a repository other than the one the workflow runs in
+
+### Bug Fixes
+
+- **deps:** patch vulnerable docs site dependencies
+- **wizard:** drop the unused webkitdirectory type suppression
+
+### Chores & Maintenance
+
+- **deps:** update deps and pnpm
+- refresh gitignore templates
+- **deps:** update dependency @types/react to v19.3.3
+- **deps:** update renovatebot/github-action action to v46.3.14
+
 ## v0.34.2 — 2026-12-07
 
 ### What's Changed

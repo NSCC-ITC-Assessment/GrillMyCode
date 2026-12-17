@@ -97,6 +97,7 @@ GrillMyCode never runs by itself. You start each run from the repository's **Act
 
 - Runs are started one repository at a time, which takes a while for a large class.
 - Nothing happens unless you remember to start it.
+- A student can start a run too, from their own repository. To be the only one who can, keep the workflow in a repository of your own; see [Running from one central repository](central-repository.md).
 
 To change settings for a single run, see [Running it yourself](running-manually.md).
 
