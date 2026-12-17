@@ -2,7 +2,7 @@
   "name": "docs-site",
   "version": "0.0.0",
   "private": true,
-  "packageManager": "pnpm@12.6.0",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "preinstall": "npx only-allow pnpm",
     "docusaurus": "docusaurus",
@@ -25,7 +25,7 @@
     "@mdx-js/react": "^3.1.1",
     "clsx": "^2.1.1",
     "docusaurus-plugin-copy-page-button": "^0.7.0",
-    "minimatch": "^11.0.9",
+    "minimatch": "^11.0.13",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"

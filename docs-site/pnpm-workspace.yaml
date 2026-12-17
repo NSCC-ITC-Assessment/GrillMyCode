@@ -21,3 +21,7 @@ overrides:
   # Only the 1.x line Docusaurus's minimatch 3 asks for. Unscoped, this also
   # forced the Workflow Wizard's minimatch 10 onto 1.x, which it cannot load.
   'brace-expansion@1': '>=1.1.16 <2'
+  # Docusaurus still asks for tinypool 1 and css-select for css-what 6, and
+  # neither line has a patched release.
+  tinypool: '>=2.1.2 <3'
+  css-what: '>=8.1.0 <9'
