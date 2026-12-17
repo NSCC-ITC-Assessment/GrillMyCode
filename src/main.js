@@ -3,7 +3,8 @@
  *
  * Orchestrates the full assessment pipeline:
  *   1. Read and validate GitHub Actions inputs
- *   2. Resolve commit SHAs and the branch or submission tag from the event context
+ *   2. Resolve the repository to assess, commit SHAs and the branch or submission
+ *      tag, from the event context or target_repository
  *   3. Collect changed files, filter them, strip comments, and build the prompt
  *      (a preview_only run reports the files and stops here)
  *   4. Call the configured AI provider to generate comprehension questions
@@ -39,6 +40,7 @@ import {
   tagRangeText,
   safeFilePart,
 } from './context.js';
+import { resolveRunContext } from './target.js';
 import { resolveSubmissionIdentity } from './submission-identity.js';
 import { getChangedFiles, getDiff, getDiffStat, getFirstCommit } from './git.js';
 import { buildFileRules } from './file-selection.js';
@@ -71,6 +73,7 @@ import {
   readSubmissionHistory,
 } from './delivery/instructor-repo.js';
 import {
+  TRIGGER_CENTRAL_RUN,
   TRIGGER_MANUAL_RUN,
   TRIGGER_TAG_PUSH,
   buildSubmissionEntry,
@@ -111,6 +114,9 @@ import {
 // the withheld-question guards — the student sees the count, because they
 // already do in the issue, but the reason stays in the log and the instructor
 // copy so a prompt-injection attempt gets no feedback signal.
+//
+// A run on a target_repository is the exception: its page is in the
+// instructor's repository. It gets the same summary, with that repository named.
 
 /** @import { PatternOrigin } from './file-selection.js' */
 /** @import { Inputs } from './inputs.js' */
@@ -135,6 +141,9 @@ function createRunState() {
     handled: false,
 
     repoSlug: '',
+    // Set with target_repository: the run page is then in the instructor's
+    // repository, so the summary names the one assessed.
+    targeted: false,
     // Submission identity (see submission-identity.js). submitter is the student
     // login, or `group-<n>` for a team repo, in which case studentLogin is ''.
     assignmentName: '',
@@ -230,6 +239,9 @@ function createRunState() {
 
 const fmtNum = (n) => (typeof n === 'number' ? n.toLocaleString('en-US') : '—');
 
+/** " — <repository>" after a summary's heading, on a run on a target. */
+const headingTarget = (state) => (state.targeted ? ` — ${state.repoSlug.split('/')[1]}` : '');
+
 const shortSha = (sha) => (sha ? sha.substring(0, GIT_SHA_SHORT_LENGTH) : '');
 
 /**
@@ -248,6 +260,9 @@ function commitLink(repoSlug, sha) {
   if (!repoSlug) return `\`${short}\``;
   return `[\`${short}\`](https://github.com/${repoSlug}/commit/${sha})`;
 }
+
+/** Links `owner/name` to its page. */
+const repoLink = (repoSlug) => `[${repoSlug}](https://github.com/${repoSlug})`;
 
 /**
  * Wraps content in a collapsed <details> block. The blank lines around the body
@@ -473,6 +488,7 @@ function renderOwnWorkWarning(state) {
 /** @param {RunState} state */
 function renderOverview(state) {
   const rows = [
+    ...(state.targeted ? [['Repository', repoLink(state.repoSlug)]] : []),
     ['Assignment', state.assignmentName ? `\`${state.assignmentName}\`` : '—'],
     ...(state.inputs?.questionSet.slug
       ? [
@@ -961,7 +977,7 @@ async function writeRunSummary(state) {
     // and table blocks only render as HTML/markdown when a blank line separates
     // them from the block above.
     const blocks = [
-      `## 🔥 ${heading}`,
+      `## 🔥 ${heading}${headingTarget(state)}`,
       banner,
       renderOwnWorkWarning(state),
       renderOverview(state),
@@ -1010,6 +1026,7 @@ async function writeRunSummary(state) {
  * @param {string[]} found.allFiles
  * @param {string[]} found.excludePatterns
  * @param {Inputs} found.inputs
+ * @param {RunState} found.state
  */
 async function reportEmptyAssessment({
   reason,
@@ -1018,6 +1035,7 @@ async function reportEmptyAssessment({
   allFiles,
   excludePatterns,
   inputs,
+  state,
 }) {
   const { cause, detail, checks } = explainEmptyAssessment({
     reason,
@@ -1033,8 +1051,11 @@ async function reportEmptyAssessment({
   // annotation only makes the run page show something is off.
   try {
     await core.summary
-      .addHeading('GrillMyCode: no assessment questions generated', 2)
-      .addRaw(`**${headline}**\n\n${detail}\n`)
+      .addHeading(`GrillMyCode: no assessment questions generated${headingTarget(state)}`, 2)
+      .addRaw(
+        `${state.targeted ? `Repository: ${repoLink(state.repoSlug)}\n\n` : ''}` +
+          `**${headline}**\n\n${detail}\n`,
+      )
       .addHeading('What to check', 3)
       .addList(checks)
       .addRaw(
@@ -1330,9 +1351,6 @@ async function run() {
     const octokit = github.getOctokit(inputs.githubToken, {
       headers: { 'X-GitHub-Api-Version': GITHUB_API_VERSION },
     });
-    const ctx = github.context;
-    state.repoSlug = `${ctx.repo.owner}/${ctx.repo.repo}`;
-
     // Prevent the external API key from appearing in workflow logs.
     if (inputs.apiKey && inputs.apiKey !== inputs.githubToken) {
       core.setSecret(inputs.apiKey);
@@ -1340,6 +1358,16 @@ async function run() {
     if (inputs.instructorRepoToken) {
       core.setSecret(inputs.instructorRepoToken);
     }
+
+    // ── Resolve the repository to assess ────────────────────────────────────
+    // The one the workflow runs in, or target_repository. Everything below
+    // reads the repository, ref and commit from ctx, never from the event.
+    if (inputs.targetRepository) {
+      state.targeted = true;
+      state.repoSlug = inputs.targetRepository;
+    }
+    const ctx = await resolveRunContext(github.context, octokit, inputs);
+    state.repoSlug = `${ctx.repo.owner}/${ctx.repo.repo}`;
 
     // ── Resolve the submission tag, if a tag started this run ───────────────
     // A tag run files its assessment under the submission_tags pattern it
@@ -1355,7 +1383,7 @@ async function run() {
     const tagName = resolveSubmissionRunTag(startedOnTag, inputs);
     let tagSlug = '';
     if (tagName) {
-      const submissionTag = resolveSubmissionTag(tagName, inputs.submissionTags);
+      const submissionTag = resolveSubmissionTag(tagName, inputs.submissionTags, ctx);
       state.tagName = tagName;
       state.tagPattern = submissionTag.pattern;
       // A push that moves an existing tag carries the old target in `before`;
@@ -1534,6 +1562,7 @@ async function run() {
         allFiles,
         excludePatterns,
         inputs,
+        state,
       });
       return;
     }
@@ -2124,7 +2153,11 @@ async function run() {
           });
           const entry = buildSubmissionEntry({
             entries: history.entries,
-            trigger: ctx.eventName === 'push' ? TRIGGER_TAG_PUSH : TRIGGER_MANUAL_RUN,
+            trigger: ctx.targeted
+              ? TRIGGER_CENTRAL_RUN
+              : ctx.eventName === 'push'
+                ? TRIGGER_TAG_PUSH
+                : TRIGGER_MANUAL_RUN,
             actor: process.env.GITHUB_TRIGGERING_ACTOR || ctx.actor || '',
             studentLogin,
             tagName,

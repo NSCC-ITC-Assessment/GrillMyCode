@@ -20,6 +20,10 @@ No, and that's deliberate. It writes questions and leaves the judgment to you. A
 
 No. It runs on GitHub's servers. You add one workflow file to the assignment's template repository, and the [Workflow Wizard](workflow-wizard.mdx) writes that file for you.
 
+### Can I run it without adding a file to every student's repository?
+
+Yes. Keep the workflow in one private repository of your own, and start each run by naming the student's repository. See [Running from one central repository](guides/central-repository.md).
+
 ### Do I need to know Git and GitHub?
 
 Yes, the basics: committing and pushing, the default branch, and finding your way around a repository on GitHub. If you use submission tags, you'll also need to create and push tags. You don't need to know GitHub Actions already. See [What you need](getting-started/index.md#what-you-need).

@@ -748,7 +748,6 @@ export default function FilePreview({ cfg, onChange, preview, host }) {
         <input
           ref={inputRef}
           type="file"
-          // @ts-expect-error -- React's types leave out webkitdirectory.
           webkitdirectory=""
           multiple
           hidden

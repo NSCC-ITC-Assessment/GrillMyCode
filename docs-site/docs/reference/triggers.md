@@ -267,6 +267,49 @@ The run summary's configuration table shows the range in its **Tag range** row. 
 - **`previous_work`** applies when the range has a first tag, since that leaves earlier work; see [Codebase context](code-selection.md#codebase-context).
 - **`assignment_context`** reads its files from the commit the run started on, not from the end of the range, so a run started from the default branch uses the latest brief there.
 
+## Runs on another repository
+
+A workflow normally assesses the repository it runs in. With `target_repository` set, it assesses another one in the same organization, so one private repository of yours can hold the workflow for every student. For setup steps, see [Running from one central repository](../guides/central-repository.md); for a complete workflow, see the [recipe](../example-workflows/13-central-repository.md).
+
+| Input | Value |
+|---|---|
+| `target_repository` | `owner/name` of the repository to assess, such as `my-school/cs-principles-lab-3-jsmith` |
+| `target_ref` | A branch or tag there. Empty is its default branch |
+
+`actions/checkout` has to fetch the same repository and ref, through its own `repository` and `ref` settings, with a token that can read it. The action reads the code from that checkout and never checks out anything itself.
+
+Here, the repository name and ref are safe on the run form, unlike the [settings to keep out of it](#settings-to-keep-out-of-the-form): only people with write access to the central repository can fill it in.
+
+### What decides the result
+
+Whatever started the workflow, the action takes everything from the target: its commits, its branch or tag, its default branch, its languages and its collaborators. The event in the central repository counts for nothing. The issue, PDF, labels and answer key are named and placed as for a run in the target, so a central run updates the issue an earlier run there made, if the question set and the branch or tag are the same.
+
+`target_ref` works like the ref a manual run is started from:
+
+- **A branch** files under that branch.
+- **A tag** is a submission, so it must be in `submission_tags` and [on the default branch](#the-tagged-commit-must-be-on-the-default-branch). The exception is a run with a [`tag_range`](#tag-ranges).
+- **A name that is both** means the branch, as it does to `actions/checkout`. Write `refs/tags/phase1` for the tag.
+
+Resubmissions are counted by commit instead of by who started the run; see [Spotting resubmissions](instructor-repository.md#spotting-resubmissions).
+
+### What is checked first
+
+Each of these **fails** the run before the AI is called, with nothing written:
+
+- `github_token` can't read the target. The built-in `GITHUB_TOKEN` never can, unless the target is public; see [which token to use](permissions.md#a-token-for-another-repository)
+- the token can read the target but not write to it, or the target is archived. A [preview run](exclude-patterns.md#previewing-in-a-run) skips these two, since it writes nothing
+- the target has a different owner from the repository the workflow runs in
+- the target is the repository the workflow runs in
+- the checkout is of another repository, or at another commit than `target_ref`
+- `target_ref` isn't a branch or tag in the checkout, or is set without `target_repository`
+
+### What differs from a run in the student's repository
+
+- The run, its log and its summary are in the central repository. The summary names the target and links to it.
+- The issue is opened by the token's owner, not by `github-actions[bot]`.
+- The action's [outputs](inputs-outputs.md#outputs) hold the student's code, so keep the central repository private.
+- Students' pushes and tags start nothing.
+
 ## Question sets
 
 A repository can hold more than one GrillMyCode workflow, for example one for a lab's checkpoint and one for its final submission, both run by hand. Without `question_set` they share one issue, PDF and instructor-repository folder per branch, so the last run to finish replaces the other's questions. Two run at the same time can even leave one run's `questions.md` beside the other's `questions.json`.

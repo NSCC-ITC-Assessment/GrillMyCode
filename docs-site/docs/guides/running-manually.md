@@ -20,6 +20,8 @@ To run a milestone assessment again, choose the tag from the **Use workflow from
 It doesn't matter who starts the run. The assessment always belongs to the student who owns the repository, even when you start it yourself.
 :::
 
+To run any student's repository from one place, without opening each one, see [Running from one central repository](central-repository.md).
+
 ## More than one set of questions
 
 An assignment can have more than one GrillMyCode workflow, such as a checkpoint and a final review that you run at different times. Give each one a different **Workflow name** on the Workflow Wizard's **Delivery** step. Each name gets its own issue, PDF and private answer key, so running one never replaces the other's questions. Two workflows with the same name share them. See the [Two sets of questions](../example-workflows/11-question-sets.md) recipe.

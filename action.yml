@@ -462,6 +462,35 @@ inputs:
     required: false
     default: ""
 
+  target_repository:
+    description: >
+      The repository to assess, as owner/name, when it is not the one the
+      workflow runs in. Use it in a workflow you keep in a repository of your
+      own and run against a student's: the issue, PDF, labels and answer key go
+      where a run in the student's repository puts them. actions/checkout must
+      be given the same repository, in its own repository setting. github_token
+      must be a token that can write there, such as the one in
+      INSTRUCTOR_REPO_TOKEN, because the built-in GITHUB_TOKEN reaches only the
+      repository the workflow runs in. The run fails, before the AI is called,
+      if the token cannot read or write to the repository, if it is archived,
+      if it has a different owner from the repository the workflow runs in, or
+      if the checkout is of another repository. Empty (the default) assesses
+      the repository the workflow runs in.
+    required: false
+    default: ""
+
+  target_ref:
+    description: >
+      The branch or tag of target_repository to assess. actions/checkout must
+      be given the same ref. Empty (the default) is that repository's default
+      branch. A tag must be in submission_tags, as for a run started by a tag,
+      unless tag_range is set. Where a branch and a tag share a name the branch
+      is used; write refs/tags/<name> for the tag. The run fails if the name is
+      not in the checkout, if the checkout is at another commit, or if
+      target_repository is not set. For one commit, use head_sha.
+    required: false
+    default: ""
+
   base_sha:
     description: >-
       Override the base commit SHA for the diff. When provided this takes
@@ -539,6 +568,8 @@ runs:
     INPUT_SUBMISSION_TAGS: ${{ inputs.submission_tags }}
     INPUT_TAG_DIFF_BASE: ${{ inputs.tag_diff_base }}
     INPUT_QUESTION_SET: ${{ inputs.question_set }}
+    INPUT_TARGET_REPOSITORY: ${{ inputs.target_repository }}
+    INPUT_TARGET_REF: ${{ inputs.target_ref }}
     INPUT_BASE_SHA: ${{ inputs.base_sha }}
     INPUT_HEAD_SHA: ${{ inputs.head_sha }}
     INPUT_INCLUDE_ANSWERS: ${{ inputs.include_answers }}

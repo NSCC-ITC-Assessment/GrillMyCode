@@ -117,6 +117,10 @@ Steps run from the student repositories, through what the AI should know about t
   narrows what gets assessed, like `base_sha`. A range with no start tag begins where a run
   with no range does, so it leaves no earlier work and does not offer `previousWork`. The Review step's
   checklist tells the instructor to give students the tag commands
+- `target_repository` and `target_ref` are in `DEFAULTS` but are neither asked about nor emitted:
+  they belong to a workflow kept in the instructor's own repository, whose checkout step, token and
+  run form differ from what the Wizard writes. The `13-central-repository` recipe has that
+  workflow; a Wizard mode for it is phase C3 of `docs-internal/central-runner-plan.md`
 - `tag_diff_base` is a `tagTriggerOnly` dispatch override (`type: 'choice'`, options
   `cumulative` / `previous-tag`, plus the configured `tag:<name>` value appended by
   `dispatchInputLines` when one is set): it is offered on the

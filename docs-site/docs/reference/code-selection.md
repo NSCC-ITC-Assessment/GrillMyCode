@@ -26,6 +26,7 @@ The head is the commit the run is about:
 | A push to a branch | The pushed commit (`after` in the push event) |
 | A submission tag, pushed or run manually | The commit the tag points to |
 | A manual run on a branch | The branch's latest commit |
+| A workflow in another repository, with `target_repository` | The commit `target_ref` points to, or the latest on the default branch. See [Runs on another repository](triggers.md#runs-on-another-repository) |
 
 `head_sha` overrides all of these.
 

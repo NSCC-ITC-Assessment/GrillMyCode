@@ -413,6 +413,11 @@ export const DEFAULTS = {
   tagDiffBase: 'cumulative',
   tagRangeFrom: '',
   tagRangeTo: '',
+  // Not asked about or emitted: the Wizard writes a workflow for the repository
+  // it runs in, and these belong to one kept in the instructor's own, which
+  // also needs a different checkout step, token and run form.
+  targetRepository: '',
+  targetRef: '',
   baseSha: '',
   headSha: '',
 };
