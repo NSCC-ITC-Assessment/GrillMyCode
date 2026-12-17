@@ -41,6 +41,15 @@ import { questionSetSlug } from './context.js';
 import { patternProblem, splitPatternList, splitStackTemplates } from './file-selection.js';
 import { isSafeTagName, isSafeTagPattern } from './tags.js';
 
+/** `owner/name`, in the characters GitHub allows in each. */
+const TARGET_REPOSITORY_RE = /^[A-Za-z0-9_-]+\/[A-Za-z0-9._-]+$/;
+
+/**
+ * What git allows in no branch or tag name, or would read as an option or as
+ * an expression for another commit (main~1, main@{1}).
+ */
+const UNSAFE_REF_RE = /^[-/]|[\s~^:?*[\]\\]|\.\.|@\{|\/$/;
+
 /**
  * Reads additional_exclude_patterns or exclude_pattern_overrides (see
  * splitPatternList), and warns about the two .gitignore habits that mean
@@ -159,6 +168,38 @@ function readTagRange() {
     );
   }
   return { from, to };
+}
+
+/**
+ * Reads target_repository and target_ref. Both are '' for a run on the
+ * repository the workflow runs in. Each is a configuration error when it is
+ * not usable, and so is a ref with no repository: the run would go on to assess
+ * something other than what the workflow names.
+ *
+ * @returns {{ targetRepository: string, targetRef: string }}
+ */
+function readTarget() {
+  const targetRepository = core.getInput('target_repository').trim();
+  const targetRef = core.getInput('target_ref').trim();
+  if (targetRepository && !TARGET_REPOSITORY_RE.test(targetRepository)) {
+    throw new Error(
+      `target_repository "${targetRepository}" is not a repository name. Write it as ` +
+        `"owner/name", e.g. "my-school/cs-principles-lab-3-jsmith".`,
+    );
+  }
+  if (targetRef && !targetRepository) {
+    throw new Error(
+      `target_ref is "${targetRef}", but target_repository is not set. Name the repository the ` +
+        `branch or tag is in, or leave target_ref out.`,
+    );
+  }
+  if (UNSAFE_REF_RE.test(targetRef)) {
+    throw new Error(
+      `target_ref "${targetRef}" is not a branch or tag name. Write it as it appears on GitHub, ` +
+        `e.g. "main" or "phase1".`,
+    );
+  }
+  return { targetRepository, targetRef };
 }
 
 /**
@@ -462,6 +503,7 @@ export function readInputs() {
     tagDiffBase: readTagDiffBase(),
     tagRange: readTagRange(),
     questionSet: readQuestionSet(),
+    ...readTarget(),
     baseSha: core.getInput('base_sha') || '',
     headSha: core.getInput('head_sha') || '',
     instructorRepoToken: core.getInput('instructor_repo_token') || '',

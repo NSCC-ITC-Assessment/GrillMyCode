@@ -289,6 +289,14 @@ jobs:
           # over tag_diff_base.
           # tag_range: "phase1..phase2"
 
+          # Assess a repository other than the one this workflow runs in, such as
+          # a student's from a repository of your own. The checkout step needs
+          # the same repository and ref, and github_token a token that can write
+          # there. Empty target_ref is its default branch. See the Run from one
+          # central repository example.
+          # target_repository: "my-school/cs-principles-lab-3-jsmith"
+          # target_ref: "phase1"
+
           # Manually override the base and/or head commit SHA.
           # These take precedence over all automatic SHA resolution.
           # base_sha: ''

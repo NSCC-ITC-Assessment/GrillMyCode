@@ -336,21 +336,32 @@ export function sanitiseSha(sha) {
 }
 
 /**
+ * The full ref the run is working on. GITHUB_REF belongs to the repository the
+ * workflow runs in, so a run on a target repository never reads it.
+ *
+ * @param {import('./target.js').RunContext} ctx
+ */
+function runRef(ctx) {
+  return (ctx.targeted ? ctx.ref : process.env.GITHUB_REF || ctx.ref) || '';
+}
+
+/**
  * Returns the branch name for the current event.
  * Falls back to parsing GITHUB_REF when context properties are absent.
  */
 export function resolveBranch(ctx) {
-  const ref = process.env.GITHUB_REF || ctx.ref || '';
+  const ref = runRef(ctx);
   const match = ref.match(/^refs\/heads\/(.+)$/);
   return match ? match[1] : ref;
 }
 
 /**
  * Returns the tag name when the run was started by a tag — a tag push, or a
- * manual run with a tag chosen on the Run workflow form — and '' otherwise.
+ * manual run with a tag chosen on the Run workflow form — or target_ref names
+ * a tag, and '' otherwise.
  */
 export function resolveTagName(ctx) {
-  const ref = process.env.GITHUB_REF || ctx.ref || '';
+  const ref = runRef(ctx);
   const match = ref.match(/^refs\/tags\/(.+)$/);
   return match ? match[1] : '';
 }
@@ -378,8 +389,21 @@ export function resolveSubmissionRunTag(startedOnTag, inputs) {
  * submission_tags input are two copies of one list; a tag that fired the first
  * but is absent from the second means they have drifted, and guessing a group
  * for it would file the assessment somewhere the instructor is not looking.
+ *
+ * With target_ref naming the tag (`targeted`), no trigger is involved, so the
+ * messages speak of submission_tags alone.
+ *
+ * @param {string} tagName
+ * @param {string[]} patterns
+ * @param {{ targeted?: boolean }} [options]
  */
-export function resolveSubmissionTag(tagName, patterns) {
+export function resolveSubmissionTag(tagName, patterns, { targeted = false } = {}) {
+  if (patterns.length === 0 && targeted) {
+    throw new Error(
+      `target_ref names tag "${tagName}", but submission_tags is not set. List the ` +
+        `assignment's submission tags in submission_tags.`,
+    );
+  }
   if (patterns.length === 0) {
     throw new Error(
       `This run was started by tag "${tagName}", but submission_tags is not set. ` +
@@ -390,7 +414,9 @@ export function resolveSubmissionTag(tagName, patterns) {
   if (!pattern) {
     throw new Error(
       `Tag "${tagName}" does not match any submission_tags pattern (${patterns.join(', ')}). ` +
-        `Keep submission_tags in sync with the workflow's on.push.tags.`,
+        (targeted
+          ? `Add it there, or check the name given as target_ref.`
+          : `Keep submission_tags in sync with the workflow's on.push.tags.`),
     );
   }
   return { pattern, slug: tagGroupSlug(pattern) };

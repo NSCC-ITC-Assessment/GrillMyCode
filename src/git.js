@@ -244,11 +244,21 @@ export function isAncestor(ancestor, descendant) {
  * explicitly, so a branch of the same name is never picked up instead.
  */
 export function resolveTagCommit(name) {
-  const result = spawnSync(
-    'git',
-    ['rev-parse', '--verify', '--quiet', `refs/tags/${name}^{commit}`],
-    { encoding: 'utf-8' },
-  );
+  return resolveCommit(`refs/tags/${name}`);
+}
+
+/** The commit a ref points at (peeled, as above), or '' when there is none. */
+export function resolveCommit(ref) {
+  const result = spawnSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], {
+    encoding: 'utf-8',
+  });
+  if (result.error) throw result.error;
+  return result.status === 0 ? result.stdout.trim() : '';
+}
+
+/** The URL the checkout was cloned from, or '' outside a repository. */
+export function originUrl() {
+  const result = spawnSync('git', ['remote', 'get-url', 'origin'], { encoding: 'utf-8' });
   if (result.error) throw result.error;
   return result.status === 0 ? result.stdout.trim() : '';
 }

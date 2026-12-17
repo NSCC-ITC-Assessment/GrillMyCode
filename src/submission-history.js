@@ -27,6 +27,8 @@ export const SUBMISSION_HISTORY_DIR = 'history';
 /** Trigger labels written to the log. */
 export const TRIGGER_TAG_PUSH = 'tag push';
 export const TRIGGER_MANUAL_RUN = 'manual run';
+/** A run on a target repository, from a workflow in the instructor's own. */
+export const TRIGGER_CENTRAL_RUN = 'central run';
 
 /**
  * A log row: `| 3 | 2026-09-18 14:03 | tag push | @jsmith | `phase1` | `a1b2c3d` | yes |`.
@@ -73,8 +75,23 @@ export function parseSubmissionLog(markdown) {
  * run would give them an uncounted way to draw new questions. In a team repo
  * there is no single student login to compare against, so every run counts:
  * over-flagging an instructor's re-run is the safer failure.
+ *
+ * A central run is always the instructor's, and the student's tag push starts
+ * nothing, so who started it says nothing about the student. What does is the
+ * commit: the run counts unless the last counted row is for the same one, so the
+ * first run on a tag counts, and so does the first after the tag moved.
+ *
+ * @param {object} params
+ * @param {string} params.trigger
+ * @param {string} params.actor
+ * @param {string} params.studentLogin
+ * @param {{ counted: boolean, commit: string }[]} [params.entries] - Rows already in the log.
+ * @param {string} [params.commit] - The commit assessed, as the log shortens it.
  */
-export function isCountedSubmission({ trigger, actor, studentLogin }) {
+export function isCountedSubmission({ trigger, actor, studentLogin, entries = [], commit = '' }) {
+  if (trigger === TRIGGER_CENTRAL_RUN) {
+    return entries.filter((e) => e.counted).at(-1)?.commit !== commit;
+  }
   if (trigger !== TRIGGER_MANUAL_RUN) return true;
   if (!studentLogin) return true;
   return !!actor && actor.toLowerCase() === studentLogin.toLowerCase();
@@ -85,7 +102,8 @@ export function isCountedSubmission({ trigger, actor, studentLogin }) {
  *
  * @param {object} params
  * @param {Array}  params.entries      Rows already in the log.
- * @param {string} params.trigger      TRIGGER_TAG_PUSH or TRIGGER_MANUAL_RUN.
+ * @param {string} params.trigger      TRIGGER_TAG_PUSH, TRIGGER_MANUAL_RUN or
+ *                                     TRIGGER_CENTRAL_RUN.
  * @param {string} params.actor        Login that started the run.
  * @param {string} params.studentLogin The student's login ('' for a team repo).
  * @param {string} params.tagName      The tag that started the run.
@@ -101,14 +119,15 @@ export function buildSubmissionEntry({
   headSha,
   now = new Date(),
 }) {
+  const commit = headSha.substring(0, GIT_SHA_SHORT_LENGTH);
   return {
     number: entries.reduce((max, e) => Math.max(max, e.number), 0) + 1,
     date: now.toISOString().replace('T', ' ').substring(0, 16),
     trigger,
     actor: actor || '',
     tag: tagName,
-    commit: headSha.substring(0, GIT_SHA_SHORT_LENGTH),
-    counted: isCountedSubmission({ trigger, actor, studentLogin }),
+    commit,
+    counted: isCountedSubmission({ trigger, actor, studentLogin, entries, commit }),
   };
 }
 
@@ -146,8 +165,12 @@ export function submissionNote(summary, tagPattern, entry) {
     ? `previous: ${summary.previous.date} UTC, \`${summary.previous.commit}\``
     : '';
   if (!summary.counted) {
+    const run =
+      entry.trigger === TRIGGER_CENTRAL_RUN
+        ? `central run by @${cell(entry.actor || 'unknown')} on a commit already submitted`
+        : `manual run by @${cell(entry.actor || 'unknown')}`;
     return (
-      `manual run by @${cell(entry.actor || 'unknown')} — not counted as a submission ` +
+      `${run} — not counted as a submission ` +
       `(${summary.submissions} student submission${summary.submissions === 1 ? '' : 's'} of ${tag} so far` +
       `${prev ? `; ${prev}` : ''}). See ${SUBMISSION_LOG_FILE}.`
     );
@@ -174,7 +197,10 @@ export function renderSubmissionLog({ student, tagGroup, entries }) {
     '',
     `Each run replaces \`questions.md\`; the set it replaced is kept as ` +
       `\`${SUBMISSION_HISTORY_DIR}/<#>-questions.md\`, numbered by the row that produced it. ` +
-      `A manual run started by someone other than the student is listed but not counted.`,
+      `A manual run started by someone other than the student is listed but not counted.` +
+      (entries.some((e) => e.trigger === TRIGGER_CENTRAL_RUN)
+        ? ` A central run is counted unless it assessed the same commit as the last counted row.`
+        : ''),
     '',
     '| # | Date (UTC) | Trigger | Started by | Tag | Commit | Counted |',
     '|---|---|---|---|---|---|---|',

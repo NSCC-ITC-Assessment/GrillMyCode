@@ -271,14 +271,19 @@ The Wizard's Files step uses that copy to preview which files of a folder would 
 
 The VS Code extension shows the same Wizard in an editor tab. It bundles `docs-site/docs/_workflow-wizard/` where it stands, so there is no second copy, and gives it a `host` that reads the open folder and writes the workflow file. On the docs site `host` is undefined. `test/extension-wizard.test.js` fails when the Wizard starts to use a package, a static file or a theme colour the extension does not supply.
 
+### `src/target.js`
+
+`resolveRunContext(ctx, octokit, inputs)` gives the context every later step reads the repository, ref and commit from. Without `target_repository` it returns GitHub's own context untouched. With it, it returns an object of the same shape for the [target repository](../reference/triggers.md#runs-on-another-repository), with `targeted` set and an event name that is never `push`, after checking the token, the owner and the checkout. New code should read `ctx`, not `github.context` or `GITHUB_REF`: both describe the repository the workflow runs in.
+
 ### `resolveSHAs(ctx, octokit, inputs)`
 
-Determines the base and head SHAs for the diff. Handles two event types:
+Determines the base and head SHAs for the diff. The event decides the head:
 
 | Event | Base SHA | Head SHA |
 |---|---|---|
 | `push` | previous SHA (or first commit on new branch) | `after` SHA |
 | everything else (`workflow_dispatch`, etc.) | first commit | `ctx.sha` |
+| none, with `target_repository` | first commit | `HEAD` of the checkout |
 
 After event-specific resolution, `starter_code` overrides the base SHA: every value but `none` pins it to the repository's very first commit — the behaviour needed for Classroom 50 to exclude starter template files — and `none` sets it to the empty tree.
 

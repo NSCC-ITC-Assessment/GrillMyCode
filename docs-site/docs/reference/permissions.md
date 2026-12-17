@@ -34,13 +34,21 @@ permissions:
 
 `github_token` is not used to generate questions, and OpenRouter can't be reached with it.
 
+### A token for another repository
+
+A workflow that assesses [another repository](triggers.md#runs-on-another-repository) can't use the built-in token, which reaches only the repository the workflow runs in. Give `github_token` the same personal access token as [`instructor_repo_token`](#instructor_repo_token), and give `actions/checkout` that token too. The job itself then needs no permissions, so it can set `permissions: {}`.
+
+- The token's owner needs write access to every student repository, as an organization owner has.
+- A classic token needs nothing more than the two scopes below. A fine-grained one also needs **Issues: Read and Write**, and access to the student repositories.
+- Save it as a secret of the central repository rather than the organization. If no workflow in a student repository uses it, no student repository then needs access to it.
+
 ## `api_key`
 
 Your OpenRouter API key. The action fails immediately with a setup message if it is empty. Create one at [openrouter.ai/keys](https://openrouter.ai/keys) and store it as an **organization** secret, so every student repository can use it; see [Get started](../getting-started/openrouter-key.md). Every repository shares the key, so rate limits and spending are pooled across the class.
 
 ## `instructor_repo_token`
 
-Optional. A personal access token (PAT) used only for the [instructor repository](instructor-repository.md) and the [repository labels](repository-labels.md). The instructor repository works only in Classroom 50 assignment repositories. It is never passed to the student-facing steps, and the workflow's `GITHUB_TOKEN` is never given access to the instructor repository. That separation is what keeps the answer key out of reach of anyone who can read the student's repository or its logs.
+Optional. A personal access token (PAT) used for the [instructor repository](instructor-repository.md) and the [repository labels](repository-labels.md). The instructor repository works only in Classroom 50 assignment repositories. It is never passed to the student-facing steps, and the workflow's `GITHUB_TOKEN` is never given access to the instructor repository. That separation is what keeps the answer key out of reach of anyone who can read the student's repository or its logs.
 
 The token must belong to an account that can create repositories in the organization: an organization owner, or a member if the organization allows members to create repositories. Store it as the organization secret `INSTRUCTOR_REPO_TOKEN`.
 

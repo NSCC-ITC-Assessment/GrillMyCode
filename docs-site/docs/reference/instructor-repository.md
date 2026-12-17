@@ -142,10 +142,12 @@ The tag group is the `submission_tags` entry reduced to filename-safe characters
 A student can resubmit under the same tag by moving it and pushing it again. Nothing is blocked, but every resubmission is flagged in three places:
 
 - **The assessment itself.** A resubmitted `questions.md` carries a line in its header, for example `Submission: ⚠️ resubmitted — this is the 3rd submission of phase1 (previous: 2026-09-18 14:03 UTC, a1b2c3d)`.
-- **`submissions.md`** in the tag folder lists every run for that tag: the date, the trigger (tag push or manual run), who started it and the commit. It also states how many counted as student submissions.
+- **`submissions.md`** in the tag folder lists every run for that tag: the date, the trigger (tag push, manual run or central run), who started it and the commit. It also states how many counted as student submissions.
 - **`history/`** keeps each question set a resubmission replaced, as `<#>-questions.md`, numbered by the `submissions.md` row that produced it.
 
 **What counts as a submission:** every tag push, and every manual run started by the student themselves. A manual run started by anyone else, such as your own re-run from the Actions tab, is listed in `submissions.md` but not counted, and its header says so. In a team repository there's no single student to compare against, so every run counts.
+
+A **central run**, from a workflow in [another repository](triggers.md#runs-on-another-repository), is always the instructor's, so it is counted by commit instead: it counts unless it assesses the same commit as the last counted row. The first run on a tag counts, and so does the first after the student moves it. Running it again in between doesn't.
 
 The record lives only in the instructor repository, so students can't see or edit it, and deleting and re-pushing a tag doesn't reset the count. The student's run summary also mentions a resubmission, but that count is informational; the instructor repository is the record to rely on.
 
