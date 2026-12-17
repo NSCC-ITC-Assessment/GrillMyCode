@@ -2,6 +2,12 @@
 
 What changed in each version of GrillMyCode Companion. A version marked pre-release is installed only if you ask VS Code for pre-release versions.
 
+## 0.12.0, 2026-12-17
+
+- The workflow help knows the action's `target_repository` and `target_ref` inputs, which let a workflow in your own repository assess a student's. It describes and completes them, and does not report them as unknown.
+- The Workflow Wizard's exclude lists have updated patterns. `.rspec-local` and Haskell's profiling build files are among the excluded files; `.rspec` and `dkms.conf` are not.
+- The Workflow Wizard uses minimatch 11.0.13, which fixes how brackets inside brace patterns are matched.
+
 ## 0.10.2, 2026-12-07
 
 - The Workflow Wizard's exclude lists and file preview have updated patterns and file types. `.Trash` folders are among the excluded files, Dart's `.packages` is not, and the preview recognizes more languages.

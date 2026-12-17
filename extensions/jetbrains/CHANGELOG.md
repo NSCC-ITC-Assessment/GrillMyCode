@@ -5,6 +5,22 @@ Each heading is a version as `gradle.properties` writes it.
 
 ## [Unreleased]
 
+## [0.6.0]
+
+### Added
+
+- The workflow help knows the action's `target_repository` and `target_ref`
+  inputs, which let a workflow in your own repository assess a student's. It
+  describes and completes them, and does not report them as unknown.
+
+### Changed
+
+- The Workflow Wizard's exclude lists have updated patterns. `.rspec-local` and
+  Haskell's profiling build files are among the excluded files; `.rspec` and
+  `dkms.conf` are not.
+- The Workflow Wizard uses minimatch 11.0.13, which fixes how brackets inside
+  brace patterns are matched.
+
 ## [0.5.2]
 
 ### Changed
